@@ -1,0 +1,652 @@
+openapi: 3.0.3
+info:
+  title: GigaGear API
+  version: 1.0.0
+  description: |
+    REST API web trgovine **GigaGear** (gaming oprema i računalne komponente).
+
+    **Prijava u Swaggeru:** otvorite `POST /auth/prijava`, kliknite *Try it out* i pošaljite
+    npr. `admin@gigagear.hr` / `admin123`. Preglednik zatim sprema kolačić sesije
+    (`gigagear.sid`) i šalje ga uz sve sljedeće zahtjeve – nije potrebno ništa upisivati u *Authorize*.
+
+    Oznake: 🔒 potrebna prijava, 👑 potrebna uloga administratora.
+
+    Sve greške vraćaju JSON oblika `{ "greska": "poruka" }`. Cijene su u eurima (npr. `89.99`).
+servers:
+  - url: /api
+tags:
+  - name: Sustav
+  - name: Autentikacija
+  - name: Kategorije
+  - name: Proizvodi
+  - name: Košarica
+  - name: Narudžbe
+  - name: Korisnici
+  - name: Kontakt
+  - name: Administracija
+
+paths:
+  /zdravlje:
+    get:
+      tags: [Sustav]
+      summary: Provjera rada poslužitelja
+      responses:
+        '200':
+          description: Poslužitelj radi
+          content:
+            application/json:
+              schema: { type: object, properties: { status: { type: string, example: ok } } }
+
+  /auth/registracija:
+    post:
+      tags: [Autentikacija]
+      summary: Registracija novog kupca (i automatska prijava)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Registracija' }
+      responses:
+        '201':
+          description: Račun je stvoren, korisnik je prijavljen
+          content: { application/json: { schema: { $ref: '#/components/schemas/Korisnik' } } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '409': { $ref: '#/components/responses/Sukob' }
+
+  /auth/prijava:
+    post:
+      tags: [Autentikacija]
+      summary: Prijava
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, lozinka]
+              properties:
+                email: { type: string, format: email, example: admin@gigagear.hr }
+                lozinka: { type: string, format: password, example: admin123 }
+      responses:
+        '200':
+          description: Prijava uspješna; postavljen kolačić sesije
+          headers:
+            Set-Cookie: { schema: { type: string, example: gigagear.sid=s%3A...; Path=/; HttpOnly; SameSite=Lax } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Korisnik' } } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+
+  /auth/odjava:
+    post:
+      tags: [Autentikacija]
+      summary: Odjava (briše sesiju)
+      responses:
+        '204': { description: Odjavljen }
+
+  /auth/ja:
+    get:
+      tags: [Autentikacija]
+      summary: 🔒 Trenutno prijavljeni korisnik
+      security: [{ sesija: [] }]
+      responses:
+        '200':
+          description: Prijavljeni korisnik
+          content: { application/json: { schema: { $ref: '#/components/schemas/Korisnik' } } }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+
+  /kategorije:
+    get:
+      tags: [Kategorije]
+      summary: Popis kategorija (redoslijedom iz izbornika)
+      responses:
+        '200':
+          description: Kategorije
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Kategorija' } }
+
+  /proizvodi:
+    get:
+      tags: [Proizvodi]
+      summary: Popis proizvoda s filtrima i sortiranjem
+      parameters:
+        - { name: q, in: query, description: Pretraga po nazivu, opisu i kategoriji (bez obzira na velika/mala slova), schema: { type: string }, example: wireless }
+        - { name: kategorija, in: query, description: Slug ili ID kategorije, schema: { type: string }, example: misevi }
+        - { name: cijena_do, in: query, description: Najviša cijena u eurima, schema: { type: number }, example: 100 }
+        - { name: dostupno, in: query, description: '1 = samo proizvodi na zalihi', schema: { type: string, enum: ['1'] } }
+        - { name: sort, in: query, schema: { type: string, enum: [popularno, cijena-asc, cijena-desc, naziv], default: popularno } }
+        - { name: limit, in: query, description: Najviše rezultata (1–100), schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200':
+          description: Proizvodi
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Proizvod' } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+    post:
+      tags: [Proizvodi]
+      summary: 👑 Dodavanje proizvoda
+      security: [{ sesija: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ProizvodUnos' } } }
+      responses:
+        '201':
+          description: Proizvod dodan (šifra se generira automatski)
+          content: { application/json: { schema: { $ref: '#/components/schemas/Proizvod' } } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '403': { $ref: '#/components/responses/NijeAdmin' }
+
+  /proizvodi/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Proizvodi]
+      summary: Detalji proizvoda
+      responses:
+        '200':
+          description: Proizvod
+          content: { application/json: { schema: { $ref: '#/components/schemas/Proizvod' } } }
+        '404': { $ref: '#/components/responses/NePostoji' }
+    put:
+      tags: [Proizvodi]
+      summary: 👑 Izmjena proizvoda
+      security: [{ sesija: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ProizvodUnos' } } }
+      responses:
+        '200':
+          description: Proizvod izmijenjen
+          content: { application/json: { schema: { $ref: '#/components/schemas/Proizvod' } } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '403': { $ref: '#/components/responses/NijeAdmin' }
+        '404': { $ref: '#/components/responses/NePostoji' }
+    delete:
+      tags: [Proizvodi]
+      summary: 👑 Brisanje proizvoda
+      description: Proizvod koji se nalazi u narudžbama ne može se obrisati (409) – postavite mu zalihu na 0.
+      security: [{ sesija: [] }]
+      responses:
+        '204': { description: Obrisan }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '403': { $ref: '#/components/responses/NijeAdmin' }
+        '404': { $ref: '#/components/responses/NePostoji' }
+        '409': { $ref: '#/components/responses/Sukob' }
+
+  /proizvodi/{id}/slicni:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Proizvodi]
+      summary: Do 3 slična proizvoda iz iste kategorije
+      responses:
+        '200':
+          description: Slični proizvodi
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Proizvod' } }
+        '404': { $ref: '#/components/responses/NePostoji' }
+
+  /kosarica:
+    get:
+      tags: [Košarica]
+      summary: Sadržaj košarice (radi i za goste)
+      description: Ako se zaliha smanjila ili je proizvod uklonjen, košarica se prilagođava, a razlozi su u `napomene`.
+      responses:
+        '200':
+          description: Košarica
+          content: { application/json: { schema: { $ref: '#/components/schemas/Kosarica' } } }
+
+  /kosarica/stavke:
+    post:
+      tags: [Košarica]
+      summary: Dodavanje proizvoda u košaricu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [proizvodId]
+              properties:
+                proizvodId: { type: integer, example: 1 }
+                kolicina: { type: integer, minimum: 1, default: 1, example: 1 }
+      responses:
+        '200':
+          description: Ažurirana košarica
+          content: { application/json: { schema: { $ref: '#/components/schemas/Kosarica' } } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '404': { $ref: '#/components/responses/NePostoji' }
+        '409': { $ref: '#/components/responses/Sukob' }
+
+  /kosarica/stavke/{proizvodId}:
+    parameters: [{ $ref: '#/components/parameters/ProizvodId' }]
+    patch:
+      tags: [Košarica]
+      summary: Promjena količine stavke
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kolicina]
+              properties:
+                kolicina: { type: integer, minimum: 1, example: 2 }
+      responses:
+        '200':
+          description: Ažurirana košarica
+          content: { application/json: { schema: { $ref: '#/components/schemas/Kosarica' } } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '404': { $ref: '#/components/responses/NePostoji' }
+        '409': { $ref: '#/components/responses/Sukob' }
+    delete:
+      tags: [Košarica]
+      summary: Uklanjanje stavke iz košarice
+      responses:
+        '200':
+          description: Ažurirana košarica
+          content: { application/json: { schema: { $ref: '#/components/schemas/Kosarica' } } }
+        '404': { $ref: '#/components/responses/NePostoji' }
+
+  /narudzbe:
+    get:
+      tags: [Narudžbe]
+      summary: 🔒 Narudžbe (kupac vidi svoje, administrator sve)
+      security: [{ sesija: [] }]
+      responses:
+        '200':
+          description: Narudžbe, najnovije prve
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Narudzba' } }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+    post:
+      tags: [Narudžbe]
+      summary: 🔒 Naručivanje sadržaja košarice
+      description: |
+        Provjerava zalihu, smanjuje je, stvara narudžbu i prazni košaricu – sve u jednoj transakciji.
+        Dostava je besplatna za narudžbe iznad 100 €, inače 4,99 €.
+        Ako se zaliha u međuvremenu promijenila, vraća 409 i prilagođava košaricu.
+      security: [{ sesija: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nacin_placanja]
+              properties:
+                nacin_placanja: { type: string, enum: [kartica, virman, pouzece], example: kartica }
+                adresa_dostave: { type: string, description: Zadano adresa i grad iz korisničkog računa, example: 'Ilica 10, 10000 Zagreb' }
+      responses:
+        '201':
+          description: Narudžba stvorena
+          content: { application/json: { schema: { $ref: '#/components/schemas/Narudzba' } } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '409': { $ref: '#/components/responses/Sukob' }
+
+  /narudzbe/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Narudžbe]
+      summary: 🔒 Detalji narudžbe (vlastite ili, za administratora, bilo koje)
+      security: [{ sesija: [] }]
+      responses:
+        '200':
+          description: Narudžba
+          content: { application/json: { schema: { $ref: '#/components/schemas/Narudzba' } } }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '404': { $ref: '#/components/responses/NePostoji' }
+
+  /narudzbe/{id}/status:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    patch:
+      tags: [Narudžbe]
+      summary: 👑 Promjena statusa narudžbe
+      description: Otkazivanje vraća robu na zalihu. Otkazana narudžba ne može se ponovno otvoriti (409).
+      security: [{ sesija: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/StatusNarudzbe' }
+      responses:
+        '200':
+          description: Narudžba s novim statusom
+          content: { application/json: { schema: { $ref: '#/components/schemas/Narudzba' } } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '403': { $ref: '#/components/responses/NijeAdmin' }
+        '404': { $ref: '#/components/responses/NePostoji' }
+        '409': { $ref: '#/components/responses/Sukob' }
+
+  /korisnici:
+    get:
+      tags: [Korisnici]
+      summary: 👑 Popis korisnika
+      security: [{ sesija: [] }]
+      responses:
+        '200':
+          description: Korisnici
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/KorisnikAdmin' } }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '403': { $ref: '#/components/responses/NijeAdmin' }
+
+  /korisnici/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    put:
+      tags: [Korisnici]
+      summary: 👑 Izmjena korisnika i uloge
+      description: Administrator ne može sam sebi oduzeti administratorsku ulogu (400).
+      security: [{ sesija: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ime, prezime, email, uloga]
+              properties:
+                ime: { type: string, example: Marko }
+                prezime: { type: string, example: Kovač }
+                email: { type: string, format: email, example: marko.kovac@primjer.hr }
+                uloga: { $ref: '#/components/schemas/Uloga' }
+                telefon: { type: string }
+                adresa: { type: string }
+                grad: { type: string }
+      responses:
+        '200':
+          description: Korisnik izmijenjen
+          content: { application/json: { schema: { $ref: '#/components/schemas/KorisnikAdmin' } } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '403': { $ref: '#/components/responses/NijeAdmin' }
+        '404': { $ref: '#/components/responses/NePostoji' }
+        '409': { $ref: '#/components/responses/Sukob' }
+    delete:
+      tags: [Korisnici]
+      summary: 👑 Brisanje korisnika
+      description: Ne može se obrisati vlastiti račun (400) ni korisnik koji ima narudžbe (409).
+      security: [{ sesija: [] }]
+      responses:
+        '204': { description: Obrisan }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '403': { $ref: '#/components/responses/NijeAdmin' }
+        '404': { $ref: '#/components/responses/NePostoji' }
+        '409': { $ref: '#/components/responses/Sukob' }
+
+  /kontakt:
+    post:
+      tags: [Kontakt]
+      summary: Slanje poruke putem kontakt obrasca
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ime, email, poruka]
+              properties:
+                ime: { type: string, example: Pero Perić }
+                email: { type: string, format: email, example: pero@primjer.hr }
+                tema: { type: string, enum: ['Pitanje o proizvodu', 'Status narudžbe', 'Reklamacija / jamstvo', 'Sastavljanje računala', 'Ostalo'], default: Ostalo }
+                poruka: { type: string, example: Kada stiže nova serija miševa? }
+      responses:
+        '201':
+          description: Poruka zaprimljena
+          content: { application/json: { schema: { $ref: '#/components/schemas/Poruka' } } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+    get:
+      tags: [Kontakt]
+      summary: 👑 Zaprimljene poruke
+      security: [{ sesija: [] }]
+      responses:
+        '200':
+          description: Poruke, najnovije prve
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Poruka' } }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '403': { $ref: '#/components/responses/NijeAdmin' }
+
+  /dnevnik:
+    get:
+      tags: [Administracija]
+      summary: 👑 Dnevnik aktivnosti
+      security: [{ sesija: [] }]
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 50 } }
+      responses:
+        '200':
+          description: Zapisi, najnoviji prvi
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ZapisDnevnika' } }
+        '400': { $ref: '#/components/responses/Neispravno' }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '403': { $ref: '#/components/responses/NijeAdmin' }
+
+  /statistika:
+    get:
+      tags: [Administracija]
+      summary: 👑 Pregled za administraciju
+      security: [{ sesija: [] }]
+      responses:
+        '200':
+          description: Brojke za nadzornu ploču
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  proizvoda: { type: integer, example: 19 }
+                  korisnika: { type: integer, example: 3 }
+                  narudzbiTjedan: { type: integer, description: Narudžbe u zadnjih 7 dana, example: 2 }
+                  rasprodano: { type: integer, example: 2 }
+        '401': { $ref: '#/components/responses/NijePrijavljen' }
+        '403': { $ref: '#/components/responses/NijeAdmin' }
+
+components:
+  securitySchemes:
+    sesija:
+      type: apiKey
+      in: cookie
+      name: gigagear.sid
+      description: Kolačić sesije koji postavlja `POST /auth/prijava`. Preglednik ga šalje automatski.
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+      example: 1
+    ProizvodId:
+      name: proizvodId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+      example: 1
+
+  responses:
+    Neispravno:
+      description: Neispravni podaci (400)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Greska' }, example: { greska: 'Polje "naziv" je obavezno.' } } }
+    NijePrijavljen:
+      description: Potrebna je prijava (401)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Greska' }, example: { greska: Za ovu radnju potrebna je prijava. } } }
+    NijeAdmin:
+      description: Potrebne su administratorske ovlasti (403)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Greska' }, example: { greska: Za ovu radnju potrebne su administratorske ovlasti. } } }
+    NePostoji:
+      description: Zapis ne postoji (404)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Greska' }, example: { greska: Proizvod ne postoji. } } }
+    Sukob:
+      description: Sukob s trenutnim stanjem (409) – npr. zauzet e-mail ili nedovoljna zaliha
+      content: { application/json: { schema: { $ref: '#/components/schemas/Greska' }, example: { greska: Na zalihi je samo 3 kom proizvoda "Zephyr X1 Wireless". } } }
+
+  schemas:
+    Greska:
+      type: object
+      properties:
+        greska: { type: string }
+
+    Uloga:
+      type: string
+      enum: [kupac, administrator]
+
+    StatusNarudzbe:
+      type: string
+      enum: [U obradi, Poslano, Isporučeno, Otkazano]
+
+    Kategorija:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        slug: { type: string, example: misevi }
+        naziv: { type: string, example: Miševi }
+
+    Proizvod:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        sifra: { type: string, example: GG-M-001 }
+        naziv: { type: string, example: Zephyr X1 Wireless }
+        kategorija: { $ref: '#/components/schemas/Kategorija' }
+        cijena: { type: number, example: 89.99 }
+        zaliha: { type: integer, example: 14 }
+        dostupno: { type: boolean, example: true }
+        kratki_opis: { type: string, example: 'Bežični, 26 000 DPI, 59 g, 70 h baterije' }
+        opis: { type: string }
+        specifikacije:
+          type: object
+          additionalProperties: { type: string }
+          example: { Senzor: 'Optički, 26 000 DPI', Masa: 59 g }
+        slika_oznaka: { type: string, description: Tekst u okviru za sliku na kartici, example: Miš }
+
+    ProizvodUnos:
+      type: object
+      required: [naziv, kategorija, cijena, zaliha]
+      properties:
+        naziv: { type: string, example: Zephyr X2 Wireless }
+        kategorija: { type: string, description: Slug ili ID kategorije, example: misevi }
+        cijena: { type: number, minimum: 0, example: 99.99 }
+        zaliha: { type: integer, minimum: 0, example: 10 }
+        kratki_opis: { type: string, example: 'Bežični, 30 000 DPI, 55 g' }
+        opis: { type: string }
+        specifikacije:
+          type: object
+          additionalProperties: { type: string }
+          example: { Masa: 55 g, Jamstvo: 24 mjeseca }
+        slika_oznaka: { type: string, example: Miš }
+
+    Registracija:
+      type: object
+      required: [ime, prezime, email, lozinka]
+      properties:
+        ime: { type: string, example: Ana }
+        prezime: { type: string, example: Anić }
+        email: { type: string, format: email, example: ana.anic@primjer.hr }
+        lozinka: { type: string, format: password, minLength: 8, example: sigurna123 }
+        telefon: { type: string, example: +385 91 111 2222 }
+        adresa: { type: string, example: Riva 2 }
+        grad: { type: string, example: 21000 Split }
+        newsletter: { type: boolean, example: false }
+
+    Korisnik:
+      type: object
+      properties:
+        id: { type: integer, example: 2 }
+        ime: { type: string, example: Ivana }
+        prezime: { type: string, example: Horvat }
+        email: { type: string, example: ivana.horvat@primjer.hr }
+        uloga: { $ref: '#/components/schemas/Uloga' }
+        telefon: { type: string }
+        adresa: { type: string, example: Ilica 10 }
+        grad: { type: string, example: 10000 Zagreb }
+        newsletter: { type: boolean }
+        kreirano: { type: string, example: '2026-10-14 09:12:00' }
+
+    KorisnikAdmin:
+      allOf:
+        - $ref: '#/components/schemas/Korisnik'
+        - type: object
+          properties:
+            brojNarudzbi: { type: integer, example: 2 }
+
+    StavkaKosarice:
+      type: object
+      properties:
+        proizvod: { $ref: '#/components/schemas/Proizvod' }
+        kolicina: { type: integer, example: 2 }
+        ukupno: { type: number, example: 179.98 }
+
+    Kosarica:
+      type: object
+      properties:
+        stavke: { type: array, items: { $ref: '#/components/schemas/StavkaKosarice' } }
+        medjuzbroj: { type: number, example: 179.98 }
+        dostava: { type: number, example: 0 }
+        ukupno: { type: number, example: 179.98 }
+        brojArtikala: { type: integer, example: 2 }
+        napomene:
+          type: array
+          items: { type: string }
+          description: Objašnjenja ako je košarica prilagođena zalihi
+
+    Narudzba:
+      type: object
+      properties:
+        id: { type: integer, example: 1008 }
+        datum: { type: string, example: '2026-11-30 14:05:00' }
+        status: { $ref: '#/components/schemas/StatusNarudzbe' }
+        nacin_placanja: { type: string, enum: [kartica, virman, pouzece] }
+        adresa_dostave: { type: string, example: 'Ilica 10, 10000 Zagreb' }
+        medjuzbroj: { type: number, example: 229.88 }
+        dostava: { type: number, example: 0 }
+        ukupno: { type: number, example: 229.88 }
+        stavke:
+          type: array
+          items:
+            type: object
+            properties:
+              proizvod_id: { type: integer, example: 1 }
+              naziv: { type: string, example: Zephyr X1 Wireless }
+              cijena: { type: number, example: 89.99 }
+              kolicina: { type: integer, example: 2 }
+        kupac:
+          type: object
+          properties:
+            id: { type: integer }
+            ime: { type: string }
+            prezime: { type: string }
+            email: { type: string }
+
+    Poruka:
+      type: object
+      properties:
+        id: { type: integer }
+        ime: { type: string }
+        email: { type: string }
+        tema: { type: string }
+        poruka: { type: string }
+        kreirano: { type: string }
+
+    ZapisDnevnika:
+      type: object
+      properties:
+        id: { type: integer }
+        vrijeme: { type: string, example: '2026-11-12 15:42:00' }
+        korisnik_email: { type: string, nullable: true }
+        radnja: { type: string, example: Prijava }
+        detalji: { type: string }
