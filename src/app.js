@@ -4,6 +4,7 @@ const express = require('express');
 const session = require('express-session');
 const { SqliteSessionStore } = require('./sessionStore');
 const { notFoundApi, errorHandler } = require('./http');
+const { ucitajKorisnika } = require('./middleware/auth');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const ROUTES_DIR = path.join(__dirname, 'routes');
@@ -29,6 +30,7 @@ function createApp({ db, sessionSecret }) {
   }));
 
   const api = express.Router();
+  api.use(ucitajKorisnika);
   api.get('/zdravlje', (req, res) => res.json({ status: 'ok' }));
 
   // every file in src/routes exports an express.Router mounted at /api
