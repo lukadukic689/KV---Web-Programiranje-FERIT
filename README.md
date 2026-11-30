@@ -6,7 +6,7 @@ dokumentacija API-ja u **Swaggeru**.
 
 ## Pokretanje
 
-Potreban je **Node.js 20 ili noviji**.
+Potreban je **Node.js 22 ili noviji** (ne treba instalirati poseban poslužitelj baze – SQLite je ugrađen).
 
 ```bash
 npm install          # instalacija ovisnosti
