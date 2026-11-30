@@ -41,7 +41,9 @@
   <nav class="breadcrumbs"><a href="index.html">Početna</a> › Košarica</nav>
   <h1>Tvoja košarica</h1>
 
-  <div class="cart-layout">
+  <div id="poruka-kosarice"></div>
+
+  <div class="cart-layout" id="kosarica-sadrzaj">
 
     <div class="table-wrap">
       <table class="table" id="stavke-kosarice">
@@ -55,20 +57,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td><a href="proizvod.html">Zephyr X1 Wireless</a><br><small class="muted">Crna · GG-M-001</small></td>
-            <td class="num">89,99 €</td>
-            <td><input type="number" value="1" min="1" aria-label="Količina"></td>
-            <td class="num">89,99 €</td>
-            <td><button class="btn btn-sm btn-danger" type="button">Ukloni</button></td>
-          </tr>
-          <tr>
-            <td><a href="proizvod.html">Titan K75 TKL</a><br><small class="muted">GG-T-001</small></td>
-            <td class="num">129,00 €</td>
-            <td><input type="number" value="1" min="1" aria-label="Količina"></td>
-            <td class="num">129,00 €</td>
-            <td><button class="btn btn-sm btn-danger" type="button">Ukloni</button></td>
-          </tr>
+          <tr><td colspan="5" class="prazno">Učitavanje košarice…</td></tr>
         </tbody>
       </table>
       <p style="margin-top:12px"><a href="proizvodi.html">← Nastavi kupovinu</a></p>
@@ -76,15 +65,46 @@
 
     <aside class="summary">
       <h3>Sažetak narudžbe</h3>
-      <div class="row"><span>Međuzbroj</span><span>218,99 €</span></div>
-      <div class="row"><span>Dostava</span><span>Besplatna</span></div>
-      <div class="row total"><span>Ukupno</span><span>218,99 €</span></div>
+      <div class="row"><span>Međuzbroj</span><span id="medjuzbroj">0,00 €</span></div>
+      <div class="row"><span>Dostava</span><span id="dostava">–</span></div>
+      <div class="row total"><span>Ukupno</span><span id="ukupno">0,00 €</span></div>
       <p class="form-help">Cijene uključuju PDV. Besplatna dostava za narudžbe iznad 100 €.</p>
-      <a href="prijava.html" class="btn btn-block" style="margin-top:12px">Nastavi na naplatu</a>
-      <p class="form-help" style="text-align:center;margin-top:10px">Za dovršetak narudžbe potrebna je prijava.</p>
+
+      <form id="forma-narudzba" hidden>
+        <div class="form-group">
+          <label for="nacin-placanja">Način plaćanja</label>
+          <select id="nacin-placanja" name="nacin_placanja">
+            <option value="kartica">Kartica</option>
+            <option value="virman">Virman</option>
+            <option value="pouzece">Pouzeće</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="adresa-dostave">Adresa dostave</label>
+          <input type="text" id="adresa-dostave" name="adresa_dostave" placeholder="Ulica i broj, poštanski broj i grad" required>
+        </div>
+        <button type="submit" class="btn btn-block">Naruči</button>
+      </form>
+
+      <div id="naplata-gost" hidden>
+        <a href="prijava.html?povratak=kosarica.html" class="btn btn-block" style="margin-top:12px">Prijavi se i naruči</a>
+        <p class="form-help" style="text-align:center;margin-top:10px">Za dovršetak narudžbe potrebna je prijava. Nemaš račun? <a href="registracija.html?povratak=kosarica.html">Registriraj se</a></p>
+      </div>
     </aside>
 
   </div>
+
+  <section class="section" id="moje-narudzbe" style="margin-top:48px" hidden>
+    <h2>Moje narudžbe</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Br.</th><th>Datum</th><th>Proizvodi</th><th class="num">Iznos</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
 
 </main>
 
@@ -127,5 +147,6 @@
 
 <script src="js/api.js" defer></script>
 <script src="js/layout.js" defer></script>
+<script src="js/kosarica.js" defer></script>
 </body>
 </html>
