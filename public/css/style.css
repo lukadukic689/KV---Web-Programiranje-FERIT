@@ -535,3 +535,5 @@ textarea { min-height: 120px; resize: vertical; }
 .product-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 @media (max-width: 760px) { .product-detail { grid-template-columns: minmax(0, 1fr); } }
 button.btn { font-family: inherit; line-height: inherit; }
+[hidden] { display: none !important; }
+.admin-layout > * { min-width: 0; }  /* wide tables scroll inside .table-wrap instead of widening the page */

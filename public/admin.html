@@ -30,7 +30,9 @@
       </li>
       <li><a href="kontakt.html">Kontakt</a></li>
       <li><a href="admin.html" class="active">Administracija</a></li>
-      <li><a href="index.html" class="btn-nav">Odjava</a></li>
+      <li><a href="kosarica.html">Košarica (0)</a></li>
+      <li><a href="prijava.html">Prijava</a></li>
+      <li><a href="registracija.html" class="btn-nav">Registracija</a></li>
     </ul>
   </div>
 </header>
@@ -38,15 +40,16 @@
 <main class="container">
 
   <h1>Administracija</h1>
-  <p class="muted">Prijavljen kao <strong>admin@gigagear.hr</strong> (uloga: administrator)</p>
+  <p class="muted" id="admin-info">Provjera ovlasti…</p>
 
-  <div class="admin-layout">
+  <div class="admin-layout" id="admin-sadrzaj" hidden>
 
     <nav class="admin-nav">
       <a href="#pregled" class="active">Pregled</a>
       <a href="#proizvodi">Proizvodi</a>
       <a href="#korisnici">Korisnici</a>
       <a href="#narudzbe">Narudžbe</a>
+      <a href="#poruke">Poruke</a>
       <a href="#dnevnik">Dnevnik aktivnosti</a>
     </nav>
 
@@ -55,17 +58,17 @@
       <section class="section" id="pregled">
         <h2>Pregled</h2>
         <div class="stats">
-          <div class="stat"><div class="value">18</div><div class="label">Proizvoda u ponudi</div></div>
-          <div class="stat"><div class="value">42</div><div class="label">Registriranih korisnika</div></div>
-          <div class="stat"><div class="value">7</div><div class="label">Narudžbi ovaj tjedan</div></div>
-          <div class="stat"><div class="value">2</div><div class="label">Rasprodano</div></div>
+          <div class="stat"><div class="value" id="stat-proizvoda">–</div><div class="label">Proizvoda u ponudi</div></div>
+          <div class="stat"><div class="value" id="stat-korisnika">–</div><div class="label">Registriranih korisnika</div></div>
+          <div class="stat"><div class="value" id="stat-narudzbi">–</div><div class="label">Narudžbi ovaj tjedan</div></div>
+          <div class="stat"><div class="value" id="stat-rasprodano">–</div><div class="label">Rasprodano</div></div>
         </div>
       </section>
 
       <section class="section" id="proizvodi">
         <div class="section-head">
           <h2>Proizvodi</h2>
-          <a href="#novi-proizvod" class="btn btn-sm">+ Novi proizvod</a>
+          <a href="#novi-proizvod" class="btn btn-sm" id="gumb-novi-proizvod">+ Novi proizvod</a>
         </div>
         <div class="table-wrap">
           <table class="table" id="tablica-proizvoda">
@@ -79,69 +82,53 @@
                 <th>Akcije</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>1</td><td>Zephyr X1 Wireless</td><td>Miševi</td>
-                <td class="num">89,99 €</td><td class="num">14</td>
-                <td><a href="#novi-proizvod" class="btn btn-sm btn-outline">Uredi</a> <button class="btn btn-sm btn-danger" type="button">Obriši</button></td>
-              </tr>
-              <tr>
-                <td>2</td><td>Strix M3 Pro</td><td>Miševi</td>
-                <td class="num">49,90 €</td><td class="num">30</td>
-                <td><a href="#novi-proizvod" class="btn btn-sm btn-outline">Uredi</a> <button class="btn btn-sm btn-danger" type="button">Obriši</button></td>
-              </tr>
-              <tr>
-                <td>3</td><td>Nimbus Ultralight</td><td>Miševi</td>
-                <td class="num">74,00 €</td><td class="num">0</td>
-                <td><a href="#novi-proizvod" class="btn btn-sm btn-outline">Uredi</a> <button class="btn btn-sm btn-danger" type="button">Obriši</button></td>
-              </tr>
-              <tr>
-                <td>4</td><td>Titan K75 TKL</td><td>Tipkovnice</td>
-                <td class="num">129,00 €</td><td class="num">9</td>
-                <td><a href="#novi-proizvod" class="btn btn-sm btn-outline">Uredi</a> <button class="btn btn-sm btn-danger" type="button">Obriši</button></td>
-              </tr>
-              <tr>
-                <td>5</td><td>Vortex RX 8800 16 GB</td><td>Komponente</td>
-                <td class="num">649,00 €</td><td class="num">5</td>
-                <td><a href="#novi-proizvod" class="btn btn-sm btn-outline">Uredi</a> <button class="btn btn-sm btn-danger" type="button">Obriši</button></td>
-              </tr>
-            </tbody>
+            <tbody><tr><td colspan="6" class="prazno">Učitavanje…</td></tr></tbody>
           </table>
         </div>
 
         <div class="form-card form-wide" id="novi-proizvod" style="margin:24px 0 0">
-          <h3>Dodaj / uredi proizvod</h3>
+          <h3 id="naslov-forme-proizvoda">Dodaj novi proizvod</h3>
+          <div id="poruka-proizvoda"></div>
           <form id="forma-proizvod" action="#" method="post">
+            <input type="hidden" name="uredi_id" value="">
             <div class="form-row">
               <div class="form-group">
                 <label for="p-naziv">Naziv</label>
-                <input type="text" id="p-naziv" name="naziv" required>
+                <input type="text" id="p-naziv" name="naziv" required maxlength="120">
               </div>
               <div class="form-group">
                 <label for="p-kategorija">Kategorija</label>
-                <select id="p-kategorija" name="kategorija">
-                  <option>Miševi</option>
-                  <option>Tipkovnice</option>
-                  <option>Slušalice</option>
-                  <option>Monitori</option>
-                  <option>Gotova računala</option>
-                  <option>Komponente</option>
-                </select>
+                <select id="p-kategorija" name="kategorija" required></select>
               </div>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label for="p-cijena">Cijena (€)</label>
-                <input type="number" id="p-cijena" name="cijena" min="0" step="0.01" required>
+                <input type="text" inputmode="decimal" id="p-cijena" name="cijena" required placeholder="npr. 89,99">
               </div>
               <div class="form-group">
                 <label for="p-zaliha">Zaliha (kom)</label>
-                <input type="number" id="p-zaliha" name="zaliha" min="0" required>
+                <input type="number" id="p-zaliha" name="zaliha" min="0" step="1" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="p-kratki">Kratki opis (na kartici)</label>
+                <input type="text" id="p-kratki" name="kratki_opis" maxlength="200">
+              </div>
+              <div class="form-group">
+                <label for="p-slika">Oznaka slike</label>
+                <input type="text" id="p-slika" name="slika_oznaka" maxlength="30" placeholder="npr. Miš">
               </div>
             </div>
             <div class="form-group">
               <label for="p-opis">Opis</label>
               <textarea id="p-opis" name="opis"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="p-spec">Specifikacije</label>
+              <textarea id="p-spec" name="specifikacije" placeholder="Masa: 59 g&#10;Jamstvo: 24 mjeseca"></textarea>
+              <p class="form-help">Jedna specifikacija po retku, u obliku <code>Naziv: vrijednost</code>.</p>
             </div>
             <button type="submit" class="btn">Spremi proizvod</button>
             <button type="reset" class="btn btn-outline">Odustani</button>
@@ -156,24 +143,41 @@
             <thead>
               <tr><th>ID</th><th>Ime i prezime</th><th>E-mail</th><th>Uloga</th><th>Registriran</th><th>Akcije</th></tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>1</td><td>Administrator</td><td>admin@gigagear.hr</td>
-                <td><span class="badge badge-new">administrator</span></td><td>01.09.2026.</td>
-                <td><button class="btn btn-sm btn-outline" type="button">Uredi</button></td>
-              </tr>
-              <tr>
-                <td>2</td><td>Ivana Horvat</td><td>ivana.horvat@primjer.hr</td>
-                <td><span class="badge">kupac</span></td><td>14.10.2026.</td>
-                <td><button class="btn btn-sm btn-outline" type="button">Uredi</button> <button class="btn btn-sm btn-danger" type="button">Obriši</button></td>
-              </tr>
-              <tr>
-                <td>3</td><td>Marko Kovač</td><td>marko.kovac@primjer.hr</td>
-                <td><span class="badge">kupac</span></td><td>02.11.2026.</td>
-                <td><button class="btn btn-sm btn-outline" type="button">Uredi</button> <button class="btn btn-sm btn-danger" type="button">Obriši</button></td>
-              </tr>
-            </tbody>
+            <tbody><tr><td colspan="6" class="prazno">Učitavanje…</td></tr></tbody>
           </table>
+        </div>
+
+        <div class="form-card form-wide" id="uredi-korisnika" style="margin:24px 0 0" hidden>
+          <h3>Uredi korisnika</h3>
+          <div id="poruka-korisnika"></div>
+          <form id="forma-korisnik" action="#" method="post">
+            <input type="hidden" name="uredi_id" value="">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="u-ime">Ime</label>
+                <input type="text" id="u-ime" name="ime" required>
+              </div>
+              <div class="form-group">
+                <label for="u-prezime">Prezime</label>
+                <input type="text" id="u-prezime" name="prezime" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="u-email">E-mail</label>
+                <input type="email" id="u-email" name="email" required>
+              </div>
+              <div class="form-group">
+                <label for="u-uloga">Uloga</label>
+                <select id="u-uloga" name="uloga">
+                  <option value="kupac">kupac</option>
+                  <option value="administrator">administrator</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn">Spremi korisnika</button>
+            <button type="reset" class="btn btn-outline">Odustani</button>
+          </form>
         </div>
       </section>
 
@@ -184,49 +188,37 @@
             <thead>
               <tr><th>Br.</th><th>Kupac</th><th>Datum</th><th class="num">Iznos</th><th>Status</th><th>Akcije</th></tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>#1007</td><td>Ivana Horvat</td><td>11.11.2026.</td><td class="num">218,99 €</td>
-                <td><span class="badge badge-new">U obradi</span></td>
-                <td><button class="btn btn-sm btn-outline" type="button">Detalji</button></td>
-              </tr>
-              <tr>
-                <td>#1006</td><td>Marko Kovač</td><td>10.11.2026.</td><td class="num">1 499,00 €</td>
-                <td><span class="badge badge-ok">Poslano</span></td>
-                <td><button class="btn btn-sm btn-outline" type="button">Detalji</button></td>
-              </tr>
-              <tr>
-                <td>#1005</td><td>Ivana Horvat</td><td>06.11.2026.</td><td class="num">49,90 €</td>
-                <td><span class="badge badge-ok">Isporučeno</span></td>
-                <td><button class="btn btn-sm btn-outline" type="button">Detalji</button></td>
-              </tr>
-            </tbody>
+            <tbody><tr><td colspan="6" class="prazno">Učitavanje…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="poruke">
+        <h2>Poruke s kontakt obrasca</h2>
+        <div class="table-wrap">
+          <table class="table" id="tablica-poruka">
+            <thead>
+              <tr><th>Vrijeme</th><th>Pošiljatelj</th><th>Tema</th><th>Poruka</th></tr>
+            </thead>
+            <tbody><tr><td colspan="4" class="prazno">Učitavanje…</td></tr></tbody>
           </table>
         </div>
       </section>
 
       <section class="section" id="dnevnik">
         <h2>Dnevnik aktivnosti</h2>
-        <p class="muted">Evidencija radnji korisnika i administratora u sustavu.</p>
+        <p class="muted">Evidencija radnji korisnika i administratora u sustavu (zadnjih 50 zapisa).</p>
         <div class="table-wrap">
           <table class="table" id="tablica-dnevnika">
             <thead>
               <tr><th>Vrijeme</th><th>Korisnik</th><th>Radnja</th><th>Detalji</th></tr>
             </thead>
-            <tbody>
-              <tr><td>12.11.2026. 15:42</td><td>admin@gigagear.hr</td><td>Prijava</td><td>Uspješna prijava administratora</td></tr>
-              <tr><td>11.11.2026. 20:15</td><td>ivana.horvat@primjer.hr</td><td>Narudžba</td><td>Kreirana narudžba #1007</td></tr>
-              <tr><td>11.11.2026. 09:03</td><td>admin@gigagear.hr</td><td>Izmjena proizvoda</td><td>Zaliha "Volt 750 W Gold" postavljena na 0</td></tr>
-              <tr><td>10.11.2026. 18:30</td><td>marko.kovac@primjer.hr</td><td>Narudžba</td><td>Kreirana narudžba #1006</td></tr>
-              <tr><td>02.11.2026. 12:11</td><td>marko.kovac@primjer.hr</td><td>Registracija</td><td>Novi korisnički račun</td></tr>
-            </tbody>
+            <tbody><tr><td colspan="4" class="prazno">Učitavanje…</td></tr></tbody>
           </table>
         </div>
       </section>
-
     </div>
   </div>
-
 </main>
 
 <footer class="site-footer">
@@ -268,5 +260,6 @@
 
 <script src="js/api.js" defer></script>
 <script src="js/layout.js" defer></script>
+<script src="js/admin.js" defer></script>
 </body>
 </html>
