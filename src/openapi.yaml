@@ -67,6 +67,7 @@ paths:
               properties:
                 email: { type: string, format: email, example: admin@gigagear.hr }
                 lozinka: { type: string, format: password, example: admin123 }
+                zapamti: { type: boolean, description: 'true = kolačić vrijedi 30 dana; inače do zatvaranja preglednika', example: false }
       responses:
         '200':
           description: Prijava uspješna; postavljen kolačić sesije

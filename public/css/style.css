@@ -513,3 +513,21 @@ textarea { min-height: 120px; resize: vertical; }
 .site-footer li { padding: 3px 0; }
 .site-footer a { color: var(--muted); }
 .copyright { text-align: center; border-top: 1px solid var(--border); padding-top: 16px; font-size: 0.85rem; }
+
+/* --- Dodano uz backend: poruke, prazna stanja, obavijesti --- */
+.alert-ok { border-color: var(--accent-2); color: var(--accent-2); }
+.alert-greska { border-color: var(--danger); color: var(--danger); }
+.obavijest {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 100;
+  max-width: min(360px, calc(100vw - 32px));
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  background: var(--surface-2);
+}
+.nav-korisnik { color: var(--muted); padding: 8px 0; display: inline-block; }
+.prazno { color: var(--muted); padding: 24px 0; }
+.btn[disabled], button[disabled] { opacity: 0.6; cursor: not-allowed; }
+.status-select { width: auto; padding: 4px 8px; }
+.stavke-narudzbe { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; }

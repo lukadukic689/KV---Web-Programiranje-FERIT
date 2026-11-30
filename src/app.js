@@ -26,7 +26,8 @@ function createApp({ db, sessionSecret }) {
     store: new SqliteSessionStore(db),
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 },
+    // browser-session cookie by default; "zapamti me" at login extends it to 30 days
+    cookie: { httpOnly: true, sameSite: 'lax' },
   }));
 
   const api = express.Router();

@@ -95,3 +95,16 @@ test('obrisani korisnik više nije prijavljen', async () => {
   db.prepare("DELETE FROM korisnici WHERE email = 'ana@primjer.hr'").run();
   assert.equal((await a.get('/api/auth/ja')).status, 401);
 });
+
+test('"zapamti me" daje trajni kolačić od 30 dana, inače kolačić vrijedi do zatvaranja preglednika', async () => {
+  const { app } = makeApp();
+  const trajni = await request(app).post('/api/auth/prijava').send({ email: 'admin@gigagear.hr', lozinka: 'admin123', zapamti: true });
+  const kolacic = trajni.headers['set-cookie'].find((c) => c.startsWith('gigagear.sid='));
+  const istjece = new Date(/Expires=([^;]+)/.exec(kolacic)[1]);
+  const dana = (istjece - Date.now()) / 86400000;
+  assert.ok(dana > 29 && dana <= 30, `kolačić istječe za ${dana} dana`);
+
+  const sesijski = await request(app).post('/api/auth/prijava').send({ email: 'admin@gigagear.hr', lozinka: 'admin123' });
+  const k2 = sesijski.headers['set-cookie'].find((c) => c.startsWith('gigagear.sid='));
+  assert.doesNotMatch(k2, /Expires=/);
+});

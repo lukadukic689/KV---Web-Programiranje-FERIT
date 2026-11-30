@@ -17,14 +17,17 @@ function lozinka(v) {
   return v;
 }
 
+const ZAPAMTI_MS = 30 * 24 * 60 * 60 * 1000;
+
 /** Starts a fresh session for the user, keeping the guest cart. */
-function prijavi(req, korisnikId) {
+function prijavi(req, korisnikId, zapamti = false) {
   const kosarica = req.session.kosarica;
   return new Promise((resolve, reject) => {
     req.session.regenerate((err) => {
       if (err) return reject(err);
       req.session.korisnikId = korisnikId;
       if (kosarica) req.session.kosarica = kosarica;
+      if (zapamti) req.session.cookie.maxAge = ZAPAMTI_MS;
       req.session.save((e) => (e ? reject(e) : resolve()));
     });
   });
@@ -69,7 +72,7 @@ router.post('/auth/prijava', async (req, res) => {
     zapisi(db, email, 'Neuspješna prijava', 'Pogrešan e-mail ili lozinka');
     throw new HttpError(401, 'Pogrešan e-mail ili lozinka.');
   }
-  await prijavi(req, k.id);
+  await prijavi(req, k.id, b.zapamti === true || b.zapamti === '1' || b.zapamti === 1);
   zapisi(db, k.email, 'Prijava', k.uloga === 'administrator' ? 'Uspješna prijava administratora' : 'Uspješna prijava');
   res.json(javniKorisnik(k));
 });
