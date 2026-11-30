@@ -28,7 +28,11 @@ router.post('/kosarica/stavke', (req, res) => {
 
   const stavke = req.session.kosarica || [];
   const postojeca = stavke.find((s) => s.proizvodId === proizvodId);
-  provjeriZalihu(p, (postojeca ? postojeca.kolicina : 0) + dodaj);
+  const vec = postojeca ? postojeca.kolicina : 0;
+  if (vec && p.zaliha > 0 && vec + dodaj > p.zaliha) {
+    throw new HttpError(409, `U košarici već imate ${vec} kom proizvoda "${p.naziv}", a na zalihi je ${p.zaliha} kom. Možete dodati još najviše ${Math.max(p.zaliha - vec, 0)}.`);
+  }
+  provjeriZalihu(p, vec + dodaj);
   if (postojeca) postojeca.kolicina += dodaj;
   else stavke.push({ proizvodId, kolicina: dodaj });
   req.session.kosarica = stavke;

@@ -531,3 +531,7 @@ textarea { min-height: 120px; resize: vertical; }
 .btn[disabled], button[disabled] { opacity: 0.6; cursor: not-allowed; }
 .status-select { width: auto; padding: 4px 8px; }
 .stavke-narudzbe { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.9rem; }
+/* image keeps its square shape instead of stretching to the text column's height */
+.product-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 760px) { .product-detail { grid-template-columns: minmax(0, 1fr); } }
+button.btn { font-family: inherit; line-height: inherit; }

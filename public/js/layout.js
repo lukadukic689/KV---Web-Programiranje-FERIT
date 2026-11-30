@@ -69,6 +69,22 @@
     return k;
   };
 
+  // "U košaricu" buttons on any product card
+  document.addEventListener('click', async (e) => {
+    const gumb = e.target.closest('[data-u-kosaricu]');
+    if (!gumb) return;
+    e.preventDefault();
+    gumb.disabled = true;
+    try {
+      await window.GG.dodajUKosaricu(Number(gumb.dataset.uKosaricu), 1);
+      window.GG.obavijest('Proizvod je dodan u košaricu.');
+    } catch (err) {
+      window.GG.obavijest(err.message, 'greska');
+    } finally {
+      gumb.disabled = false;
+    }
+  });
+
   /** Small toast in the corner for quick confirmations. */
   window.GG.obavijest = function (tekst, tip = 'ok') {
     let box = document.getElementById('gg-obavijest');

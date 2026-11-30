@@ -99,3 +99,12 @@ test('ako se zaliha smanji ili proizvod obriše, košarica se prilagođava uz na
   const opet = await a.get('/api/kosarica');
   assert.equal(opet.body.napomene.length, 0);
 });
+
+test('poruka o zalihi spominje količinu koja je već u košarici', async () => {
+  const { app } = makeApp();
+  const a = agent(app);
+  await a.post('/api/kosarica/stavke').send({ proizvodId: 1, kolicina: 2 });
+  const res = await a.post('/api/kosarica/stavke').send({ proizvodId: 1, kolicina: 14 });
+  assert.equal(res.status, 409);
+  assert.match(res.body.greska, /već imate 2/);
+});

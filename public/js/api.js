@@ -83,5 +83,28 @@
     return typeof p === 'string' && /^[a-z]+\.html([?#][\w=&#%.-]*)?$/.test(p) ? p : zadano;
   }
 
-  window.GG = Object.assign(window.GG || {}, { api, esc, eur, datum, prikaziPoruku, podaciForme, zauzmi, sigurnaPutanja });
+  /** Product card in the site's existing markup. oznaka: 'dostupnost' (default) or 'kategorija'. */
+  function kartica(p, { oznaka = 'dostupnost' } = {}) {
+    const badge = oznaka === 'kategorija'
+      ? `<span class="badge">${esc(p.kategorija.naziv)}</span>`
+      : (p.dostupno ? '<span class="badge badge-ok">Dostupno</span>' : '<span class="badge badge-warn">Rasprodano</span>');
+    const uKosaricu = p.dostupno
+      ? `<button type="button" class="btn btn-sm btn-outline" data-u-kosaricu="${p.id}">U košaricu</button>`
+      : '';
+    return `<article class="card">
+      <div class="card-img">${esc(p.slika_oznaka || p.kategorija.naziv)}</div>
+      <div class="card-body">
+        ${badge}
+        <h3>${esc(p.naziv)}</h3>
+        <p class="muted">${esc(p.kratki_opis)}</p>
+        <span class="price">${eur(p.cijena)}</span>
+        <div class="actions">
+          <a href="proizvod.html?id=${p.id}" class="btn btn-sm">Detalji</a>
+          ${uKosaricu}
+        </div>
+      </div>
+    </article>`;
+  }
+
+  window.GG = Object.assign(window.GG || {}, { api, esc, eur, datum, prikaziPoruku, podaciForme, zauzmi, sigurnaPutanja, kartica });
 })();
