@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS kategorije (
 
 CREATE TABLE IF NOT EXISTS proizvodi (
   id            INTEGER PRIMARY KEY,
+  sifra         TEXT NOT NULL UNIQUE,
   naziv         TEXT NOT NULL,
   kategorija_id INTEGER NOT NULL REFERENCES kategorije(id),
   cijena_centi  INTEGER NOT NULL CHECK (cijena_centi >= 0),
