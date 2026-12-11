@@ -132,6 +132,7 @@
     formaP.zaliha.value = p.zaliha;
     formaP.kratki_opis.value = p.kratki_opis;
     formaP.slika_oznaka.value = p.slika_oznaka;
+    formaP.slika_url.value = p.slika_url || '';
     formaP.opis.value = p.opis;
     formaP.specifikacije.value = Object.entries(p.specifikacije || {}).map(([k, v]) => `${k}: ${v}`).join('\n');
     $('#naslov-forme-proizvoda').textContent = `Uredi proizvod: ${p.naziv}`;
@@ -177,6 +178,7 @@
           zaliha: Number(formaP.zaliha.value),
           kratki_opis: formaP.kratki_opis.value,
           slika_oznaka: formaP.slika_oznaka.value,
+          slika_url: formaP.slika_url.value.trim(),
           opis: formaP.opis.value,
           specifikacije: citajSpecifikacije(formaP.specifikacije.value),
         };

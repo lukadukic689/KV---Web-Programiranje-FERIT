@@ -271,6 +271,21 @@ p { margin: 0 0 12px; }
   text-transform: uppercase;
   letter-spacing: 1px;
 }
+/* product photo: framed on the same dark gradient as the text placeholders */
+.card-img-foto { padding: 16px; overflow: hidden; }
+.card-img-foto img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease;
+}
+.card:hover .card-img-foto img { transform: scale(1.03); }
 .card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .card-body h3 { margin: 0; }
 .card-body .price { font-size: 1.2rem; font-weight: 700; color: var(--accent-2); }

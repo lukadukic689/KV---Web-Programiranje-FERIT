@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS proizvodi (
   opis          TEXT NOT NULL DEFAULT '',
   specifikacije TEXT NOT NULL DEFAULT '{}',
   slika_oznaka  TEXT NOT NULL DEFAULT '',
+  slika_url     TEXT NOT NULL DEFAULT '',
   kreirano      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -89,6 +90,10 @@ function openDb(file) {
   db.pragma('foreign_keys = ON');
   if (file !== ':memory:') db.pragma('journal_mode = WAL');
   db.exec(SCHEMA);
+  // databases created before the image URL column existed get it added in place
+  if (!db.prepare('PRAGMA table_info(proizvodi)').all().some((c) => c.name === 'slika_url')) {
+    db.exec("ALTER TABLE proizvodi ADD COLUMN slika_url TEXT NOT NULL DEFAULT ''");
+  }
   return db;
 }
 

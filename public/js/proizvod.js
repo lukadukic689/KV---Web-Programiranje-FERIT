@@ -1,7 +1,7 @@
 /* GigaGear – detalji proizvoda */
 (function () {
   'use strict';
-  const { api, esc, eur, kartica, prikaziPoruku } = window.GG;
+  const { api, esc, eur, kartica, slikaProizvoda, prikaziPoruku } = window.GG;
   const detalj = document.getElementById('detalj-proizvoda');
   const poruka = document.getElementById('poruka-proizvoda');
   const putanja = document.getElementById('putanja');
@@ -37,7 +37,7 @@
          <a href="proizvodi.html#${esc(p.kategorija.slug)}" class="btn btn-outline">Pogledaj slične proizvode</a>`;
 
     detalj.innerHTML = `
-      <div class="card-img">${esc(p.slika_oznaka || 'Fotografija proizvoda')}</div>
+      ${slikaProizvoda(p, 'Fotografija proizvoda')}
       <div>
         <span class="badge">${esc(p.kategorija.naziv)}</span>
         ${dostupnost}

@@ -139,6 +139,24 @@ test('neispravna cijena, zaliha ili kategorija vraćaju 400', async () => {
   assert.equal((await a.put('/api/proizvodi/9999').send(NOVI)).status, 404);
 });
 
+test('slika_url se sprema, mijenja i briše; dopušteni su samo http(s) linkovi', async () => {
+  const { app } = makeApp();
+  const a = await admin(app);
+  const URL_SLIKE = 'https://primjer.hr/slike/ssd.jpg';
+  const nov = await a.post('/api/proizvodi').send({ ...NOVI, slika_url: URL_SLIKE });
+  assert.equal(nov.status, 201);
+  assert.equal(nov.body.slika_url, URL_SLIKE);
+  assert.equal((await request(app).get(`/api/proizvodi/${nov.body.id}`)).body.slika_url, URL_SLIKE);
+
+  const bez = await a.put(`/api/proizvodi/${nov.body.id}`).send({ ...NOVI, slika_url: '' });
+  assert.equal(bez.body.slika_url, '');
+  assert.equal((await a.post('/api/proizvodi').send(NOVI)).body.slika_url, '');
+
+  for (const los of ['nije-url', 'javascript:alert(1)', 'ftp://primjer.hr/a.jpg', 42]) {
+    assert.equal((await a.post('/api/proizvodi').send({ ...NOVI, slika_url: los })).status, 400, String(los));
+  }
+});
+
 test('brisanje proizvoda koji je u narudžbama vraća 409', async () => {
   const { app } = makeApp();
   const a = await admin(app);

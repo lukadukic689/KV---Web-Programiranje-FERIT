@@ -67,6 +67,18 @@ router.get('/proizvodi/:id/slicni', (req, res) => {
   res.json(rows.map(javniProizvod));
 });
 
+/** Optional image link: empty, or an absolute http(s) URL. */
+function slikaUrl(v) {
+  const t = tekst(v, 'slika_url', { obavezno: false, max: 1000 });
+  if (!t) return '';
+  let u;
+  try { u = new URL(t); } catch { u = null; }
+  if (!u || (u.protocol !== 'http:' && u.protocol !== 'https:')) {
+    throw new HttpError(400, 'Polje "slika_url" mora biti ispravna http(s) adresa slike.');
+  }
+  return u.href;
+}
+
 function procitajProizvod(db, b = {}) {
   const k = kategorija(db, b.kategorija);
   let spec = b.specifikacije === undefined || b.specifikacije === null ? {} : b.specifikacije;
@@ -85,6 +97,7 @@ function procitajProizvod(db, b = {}) {
     opis: tekst(b.opis, 'opis', { obavezno: false, max: 5000 }),
     specifikacije: JSON.stringify(spec),
     slika_oznaka: tekst(b.slika_oznaka, 'slika_oznaka', { obavezno: false, max: 30 }) || k.naziv,
+    slika_url: slikaUrl(b.slika_url),
   };
 }
 
@@ -99,9 +112,9 @@ router.post('/proizvodi', requireAdmin, (req, res) => {
   const db = req.app.locals.db;
   const p = procitajProizvod(db, req.body);
   const id = db.prepare(`INSERT INTO proizvodi
-    (sifra, naziv, kategorija_id, cijena_centi, zaliha, kratki_opis, opis, specifikacije, slika_oznaka)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(novaSifra(db, p.kategorija), p.naziv, p.kategorija.id, p.cijena_centi, p.zaliha, p.kratki_opis, p.opis, p.specifikacije, p.slika_oznaka)
+    (sifra, naziv, kategorija_id, cijena_centi, zaliha, kratki_opis, opis, specifikacije, slika_oznaka, slika_url)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(novaSifra(db, p.kategorija), p.naziv, p.kategorija.id, p.cijena_centi, p.zaliha, p.kratki_opis, p.opis, p.specifikacije, p.slika_oznaka, p.slika_url)
     .lastInsertRowid;
   zapisi(db, req.korisnik.email, 'Novi proizvod', `Dodan proizvod "${p.naziv}"`);
   res.status(201).json(dohvatiProizvod(db, id));
@@ -115,8 +128,8 @@ router.put('/proizvodi/:id', requireAdmin, (req, res) => {
   const p = procitajProizvod(db, req.body);
   const sifra = stari.kategorija_id === p.kategorija.id ? stari.sifra : novaSifra(db, p.kategorija);
   db.prepare(`UPDATE proizvodi SET sifra = ?, naziv = ?, kategorija_id = ?, cijena_centi = ?, zaliha = ?,
-    kratki_opis = ?, opis = ?, specifikacije = ?, slika_oznaka = ? WHERE id = ?`)
-    .run(sifra, p.naziv, p.kategorija.id, p.cijena_centi, p.zaliha, p.kratki_opis, p.opis, p.specifikacije, p.slika_oznaka, id);
+    kratki_opis = ?, opis = ?, specifikacije = ?, slika_oznaka = ?, slika_url = ? WHERE id = ?`)
+    .run(sifra, p.naziv, p.kategorija.id, p.cijena_centi, p.zaliha, p.kratki_opis, p.opis, p.specifikacije, p.slika_oznaka, p.slika_url, id);
 
   const promjene = [];
   if (stari.naziv !== p.naziv) promjene.push(`naziv "${stari.naziv}" → "${p.naziv}"`);

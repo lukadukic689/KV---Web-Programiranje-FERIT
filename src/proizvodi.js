@@ -21,6 +21,7 @@ function javniProizvod(r) {
     opis: r.opis,
     specifikacije: spec,
     slika_oznaka: r.slika_oznaka,
+    slika_url: r.slika_url || '',
   };
 }
 

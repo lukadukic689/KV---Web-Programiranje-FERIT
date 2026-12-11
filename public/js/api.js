@@ -83,6 +83,22 @@
     return typeof p === 'string' && /^[a-z]+\.html([?#][\w=&#%.-]*)?$/.test(p) ? p : zadano;
   }
 
+  /** The product's image box: its picture from slika_url, otherwise the text label. */
+  function slikaProizvoda(p, zamjena) {
+    const oznaka = p.slika_oznaka || zamjena;
+    if (!p.slika_url) return `<div class="card-img">${esc(oznaka)}</div>`;
+    return `<div class="card-img card-img-foto"><img src="${esc(p.slika_url)}" alt="${esc(p.naziv)}" loading="lazy" data-zamjena="${esc(oznaka)}"></div>`;
+  }
+
+  // an image that fails to load is replaced by the product's text label
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-zamjena')) return;
+    const okvir = img.parentElement;
+    okvir.classList.remove('card-img-foto');
+    okvir.textContent = img.dataset.zamjena;
+  }, true);
+
   /** Product card in the site's existing markup. oznaka: 'dostupnost' (default) or 'kategorija'. */
   function kartica(p, { oznaka = 'dostupnost' } = {}) {
     const badge = oznaka === 'kategorija'
@@ -92,7 +108,7 @@
       ? `<button type="button" class="btn btn-sm btn-outline" data-u-kosaricu="${p.id}">U košaricu</button>`
       : '';
     return `<article class="card">
-      <div class="card-img">${esc(p.slika_oznaka || p.kategorija.naziv)}</div>
+      ${slikaProizvoda(p, p.kategorija.naziv)}
       <div class="card-body">
         ${badge}
         <h3>${esc(p.naziv)}</h3>
@@ -106,5 +122,5 @@
     </article>`;
   }
 
-  window.GG = Object.assign(window.GG || {}, { api, esc, eur, datum, prikaziPoruku, podaciForme, zauzmi, sigurnaPutanja, kartica });
+  window.GG = Object.assign(window.GG || {}, { api, esc, eur, datum, prikaziPoruku, podaciForme, zauzmi, sigurnaPutanja, kartica, slikaProizvoda });
 })();

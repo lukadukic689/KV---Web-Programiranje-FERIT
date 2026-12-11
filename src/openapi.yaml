@@ -534,6 +534,7 @@ components:
           additionalProperties: { type: string }
           example: { Senzor: 'Optički, 26 000 DPI', Masa: 59 g }
         slika_oznaka: { type: string, description: Tekst u okviru za sliku na kartici, example: Miš }
+        slika_url: { type: string, description: Poveznica na sliku proizvoda (prazno ako je nema), example: 'https://primjer.hr/zephyr.jpg' }
 
     ProizvodUnos:
       type: object
@@ -550,6 +551,7 @@ components:
           additionalProperties: { type: string }
           example: { Masa: 55 g, Jamstvo: 24 mjeseca }
         slika_oznaka: { type: string, example: Miš }
+        slika_url: { type: string, format: uri, description: 'Neobavezno, http(s) adresa slike', example: 'https://primjer.hr/zephyr-x2.jpg' }
 
     Registracija:
       type: object
